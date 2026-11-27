@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint Helm chart
+        run: helm lint charts/flask-app
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: flask-demo
+          config: kind-config.yaml
+
+      - name: Build image
+        run: docker build -t flask-app:0.1.0 ./app
+
+      - name: Load image into kind
+        run: kind load docker-image flask-app:0.1.0 --name flask-demo
+
+      - name: Install chart
+        run: helm install flask-app charts/flask-app --wait --timeout 120s
+
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 10); do
+            curl -sf localhost:8080/health && break
+            sleep 3
+          done
+          curl -sf localhost:8080
+          curl -sf localhost:8080/health
+
+      - name: Debug on failure
+        if: failure()
+        run: |
+          kubectl get pods -o wide
+          kubectl describe pods
+          kubectl logs -l app=flask-app --tail=50
