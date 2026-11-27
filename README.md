@@ -37,20 +37,6 @@ helm uninstall flask-app
 kind delete cluster --name flask-demo
 ```
 
-## Screenshots
-
-Cluster and pods:
-
-![Cluster and pods](docs/images/cluster-and-pods.png)
-
-Endpoint responses:
-
-![curl output](docs/images/curl-output.png)
-
-Passing CI run:
-
-![CI run](docs/images/ci-run.png)
-
 ## Project structure
 
 ```
@@ -63,5 +49,5 @@ Passing CI run:
 
 ## Key lessons
 
-- kind nodes cannot pull from the local Docker daemon, so the image must be loaded with `kind load docker-image` and the chart uses `imagePullPolicy: IfNotPresent`
+- kind nodes cannot pull from the local Docker daemon, so the image must be loaded with `kind load docker-image`, and the chart uses `imagePullPolicy: IfNotPresent`
 - `helm install --wait` and a retry loop in the smoke test avoid race conditions while pods start
